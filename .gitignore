@@ -1,0 +1,20 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Data and uploads (dynamic folders)
+data/
+uploads/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.lnk
+*.zip
+*.mkv
+*.mp4
+*.pptx
+*.docx
