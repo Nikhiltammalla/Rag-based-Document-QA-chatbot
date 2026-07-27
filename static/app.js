@@ -91,14 +91,9 @@ function setupEventListeners() {
     apiKeyInput.addEventListener('input', (e) => {
         const key = e.target.value.trim();
         apiKey = key;
-        if (key) {
-            localStorage.setItem('gemini_api_key', key);
-        } else {
-            localStorage.removeItem('gemini_api_key');
-        }
+        localStorage.setItem('gemini_api_key', key);
         updateApiStatus();
     });
-
 
     // Toggle API Key visibility
     toggleKeyVisibility.addEventListener('click', () => {
@@ -483,23 +478,19 @@ async function handleSendMessage() {
 
     // Call query endpoint
     try {
-        const effectiveApiKey = apiKey.trim() ? apiKey.trim() : null;
-        const headers = { 'Content-Type': 'application/json' };
-        if (effectiveApiKey) {
-            headers['X-API-Key'] = effectiveApiKey;
-        }
-
         const response = await fetch('/api/query', {
             method: 'POST',
-            headers: headers,
+            headers: {
+                'Content-Type': 'application/json',
+                'X-API-Key': apiKey || ''
+            },
             body: JSON.stringify({
                 document_id: activeDocId,
                 query: text,
-                api_key: effectiveApiKey,
+                api_key: apiKey || null,
                 top_k: 4
             })
         });
-
 
         // Remove indicator
         const indicator = document.getElementById('typing-indicator-row');

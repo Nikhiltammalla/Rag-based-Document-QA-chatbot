@@ -340,10 +340,7 @@ def query_document(request: QueryRequest, x_api_key: Optional[str] = Header(None
         
     # 2. Check if a Gemini API key is available
     # Priority: 1. Request payload key, 2. Request header key, 3. Server environment key
-    req_key = request.api_key.strip() if request.api_key else None
-    hdr_key = x_api_key.strip() if x_api_key else None
-    env_key = os.environ.get("GEMINI_API_KEY", "").strip() or None
-    api_key = req_key or hdr_key or env_key
+    api_key = request.api_key or x_api_key or os.environ.get("GEMINI_API_KEY")
     
     if not api_key:
         # Fallback Search-Only Mode
@@ -397,13 +394,13 @@ Instructions:
 5. Cite page numbers where the information was found using the format [Page X].
 """
 
-        # Call Gemini model using official SDK model name
+        # Call Gemini model
+        # Using the standard SDK config
         model = genai.GenerativeModel(
-            model_name="gemini-1.5-flash",
+            model_name="gemini-3.5-flash",
             system_instruction=system_instruction
         )
         response = model.generate_content(prompt)
-
         
         return QueryResponse(
             answer=response.text,
