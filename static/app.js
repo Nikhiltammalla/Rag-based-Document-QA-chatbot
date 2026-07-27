@@ -2,7 +2,9 @@
 let documents = [];
 let activeDocId = null;
 let apiKey = localStorage.getItem('gemini_api_key') || '';
+let hasServerApiKey = false;
 let chatSessions = {}; // Map of doc_id -> list of message objects
+
 
 // Pre-defined quick questions for the default QA Manual document
 const DEFAULT_DOC_QUESTIONS = [
@@ -54,20 +56,33 @@ marked.setOptions({
 });
 
 // Initializer
-function init() {
-    // Setup API Key
+async function init() {
+    // Check server configuration
+    await fetchConfig();
+
+    // Setup API Key UI
     if (apiKey) {
         apiKeyInput.value = apiKey;
-        updateApiStatus(true);
-    } else {
-        updateApiStatus(false);
     }
+    updateApiStatus();
 
     // Load Documents
     fetchDocuments();
 
     // Attach Event Listeners
     setupEventListeners();
+}
+
+async function fetchConfig() {
+    try {
+        const response = await fetch('/api/config');
+        if (response.ok) {
+            const data = await response.json();
+            hasServerApiKey = !!data.has_server_api_key;
+        }
+    } catch (err) {
+        console.error('Error fetching server config:', err);
+    }
 }
 
 // Event Registration
@@ -77,7 +92,7 @@ function setupEventListeners() {
         const key = e.target.value.trim();
         apiKey = key;
         localStorage.setItem('gemini_api_key', key);
-        updateApiStatus(!!key);
+        updateApiStatus();
     });
 
     // Toggle API Key visibility
@@ -153,17 +168,25 @@ function setupEventListeners() {
 }
 
 // Update API key status icons
-function updateApiStatus(connected) {
-    if (connected) {
+function updateApiStatus() {
+    if (apiKey) {
         apiStatusDot.className = 'status-dot dot-green';
         modeBadge.className = 'mode-indicator connected';
         modeBadge.querySelector('.mode-text').innerText = 'Gemini AI Active';
+        apiKeyInput.placeholder = 'AI2zaSy...';
+    } else if (hasServerApiKey) {
+        apiStatusDot.className = 'status-dot dot-green';
+        modeBadge.className = 'mode-indicator connected';
+        modeBadge.querySelector('.mode-text').innerText = 'Gemini AI Active (Server Key)';
+        apiKeyInput.placeholder = '•••••••• (Loaded from Server)';
     } else {
         apiStatusDot.className = 'status-dot dot-red';
         modeBadge.className = 'mode-indicator';
         modeBadge.querySelector('.mode-text').innerText = 'Search Only';
+        apiKeyInput.placeholder = 'AI2zaSy...';
     }
 }
+
 
 // Fetch lists of documents from backend
 async function fetchDocuments() {

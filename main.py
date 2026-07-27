@@ -12,8 +12,13 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 import pypdf
 import google.generativeai as genai
+from dotenv import load_dotenv
+
+# Load environment variables from .env file if present
+load_dotenv()
 
 # Setup logging
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
@@ -233,7 +238,17 @@ def startup_event():
             logger.error(f"Failed to index default PDF: {e}")
 
 # API Endpoints
+@app.get("/api/config")
+def get_config():
+    """Returns application configuration and API key availability."""
+    has_key = bool(os.environ.get("GEMINI_API_KEY"))
+    return {
+        "has_server_api_key": has_key,
+        "mode": "gemini" if has_key else "search_only"
+    }
+
 @app.get("/api/documents")
+
 def get_documents():
     """Lists all loaded documents and metadata."""
     result = []

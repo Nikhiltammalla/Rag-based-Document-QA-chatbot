@@ -18,3 +18,9 @@ Thumbs.db
 *.mp4
 *.pptx
 *.docx
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
